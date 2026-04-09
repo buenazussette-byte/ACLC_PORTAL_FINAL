@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Dashboard - ACLC College</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+   <style>
+    /* Additional styles */
+    .filter-section {
+        background: white;
+        padding: 20px 25px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    
+    .filter-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #003366;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .filter-title i {
+        color: #ff9900;
+    }
+    
+    .course-buttons {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
+    
+    .course-btn {
+        padding: 10px 24px;
+        border: 2px solid #e0e0e0;
+        background: white;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        color: #666;
+    }
+    
+    .course-btn:hover {
+        border-color: #ff9900;
+        color: #ff9900;
+        transform: translateY(-2px);
+    }
+    
+    .course-btn.active {
+        background: #ff9900;
+        border-color: #ff9900;
+        color: white;
+    }
+    
+    .student-count {
+        font-size: 13px;
+        color: #999;
+        margin-left: 8px;
+    }
+    
+    .year-buttons {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+        border-top: 1px solid #e0e0e0;
+        padding-top: 15px;
+    }
+    
+    .year-btn {
+        padding: 8px 20px;
+        border: 2px solid #e0e0e0;
+        background: white;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        color: #666;
+    }
+    
+    .year-btn:hover {
+        border-color: #ff9900;
+        color: #ff9900;
+    }
+    
+    .year-btn.active {
+        background: #ff9900;
+        border-color: #ff9900;
+        color: white;
+    }
+    
+    .search-box input {
+        width: 100%;
+        padding: 10px 15px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 14px;
+    }
+    
+    .search-box input:focus {
+        outline: none;
+        border-color: #ff9900;
+    }
+    
+    /* Searchable Select Styles */
+    .searchable-select {
+        position: relative;
+        width: 100%;
+    }
+    
+    .searchable-select-input {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 14px;
+        background: white;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .searchable-select-input:hover {
+        border-color: #ff9900;
+    }
+    
+    .searchable-select-dropdown {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        margin-top: 5px;
+        max-height: 250px;
+        overflow-y: auto;
+        z-index: 1000;
+        display: none;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    
+    .searchable-select-dropdown.show {
+        display: block;
+    }
+    
+    .searchable-select-search {
+        padding: 10px;
+        border-bottom: 1px solid #eee;
+        position: sticky;
+        top: 0;
+        background: white;
+    }
+    
+    .searchable-select-search input {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 13px;
+    }
+    
+    .searchable-select-options {
+        max-height: 200px;
+        overflow-y: auto;
+    }
+    
+    .searchable-select-option {
+        padding: 10px 15px;
+        cursor: pointer;
+        transition: background 0.2s;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .searchable-select-option:hover {
+        background: #f5f5f5;
+    }
+    
+    .form-row {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        align-items: flex-end;
+    }
+    
+    .form-group {
+        flex: 1;
+        min-width: 280px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #333;
+        font-weight: 600;
+        font-size: 13px;
+    }
+    
+    .btn {
+        background: #ff9900;
+        color: white;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .btn:hover {
+        background: #cc6600;
+        transform: translateY(-2px);
+    }
+    
+    .btn-success {
+        background: #28a745;
+    }
+    
+    .btn-success:hover {
+        background: #218838;
+    }
+    
+    .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 25px;
+        margin-bottom: 40px;
+    }
+    
+    .stat-card {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        text-align: center;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        border-bottom: 3px solid #ff9900;
+    }
+    
+    .stat-value {
+        font-size: 48px;
+        font-weight: bold;
+        color: #003366;
+    }
+    
+    .section-header {
+        margin: 0 0 20px 0;
+        color: #003366;
+        font-size: 24px;
+        font-weight: 600;
+        border-left: 4px solid #ff9900;
+        padding-left: 15px;
+    }
+    
+    .enrollment-form {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        margin-bottom: 15px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    
+    .student-card {
+    background: white;
+    margin-bottom: 30px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .student-card-header {
+    background: #003366;
+    color: white;
+    padding: 16px 25px;
+    font-size: 18px;
+    font-weight: 600;
+    border-radius: 12px 12px 0 0;
+    }
+
+    .table-container {
+    overflow-x: auto;
+    background: white;
+    margin-top: 0;
+    border-radius: 0;
+    }
+
+    .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-radius: 0;
+    }
+
+    .data-table th {
+    background: #6796b5;
+    color: white;
+    padding: 12px 15px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 14px;
+    border-radius: 0;
+    }
+
+    .data-table th:first-child,
+    .data-table th:last-child {
+    border-radius: 0;
+    }
+    
+    .grade-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-weight: bold;
+        font-size: 12px;
+    }
+    
+    .grade-excellent { background: #28a745; color: white; }
+    .grade-good { background: #17a2b8; color: white; }
+    .grade-pass { background: #ffc107; color: #333; }
+    .grade-fail { background: #dc3545; color: white; }
+    
+    .action-buttons {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap; 
+    }
+    
+    .edit-grade-form {
+        display: flex;
+        gap: 5px;
+        align-items: center;
+    }
+    
+    .edit-grade-form input {
+        width: 70px;
+        padding: 5px 8px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 12px;
+        text-align: center;
+    }
+    
+    .edit-grade-form button, .unenroll-btn {
+        padding: 5px 12px;
+        font-size: 12px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+    
+    .edit-grade-form button {
+        background: #ff9900;
+        color: white;
+    }
+    
+    .unenroll-btn {
+        background: #dc3545;
+        color: white;
+    }
+    
+    .unenroll-btn:hover {
+        background: #c82333;
+    }
+    
+    .dashboard-footer {
+        background: #002244;
+        padding: 20px 40px;
+        text-align: center;
+        color: #ffffff;
+        font-size: 13px;
+        margin-top: auto;
+    }
+    
+    .filter-reset {
+        margin-top: 15px;
+        font-size: 12px;
+        color: #999;
+    }
+    
+    .filter-reset a {
+        color: #ff9900;
+        text-decoration: none;
+    }
+    
+    .no-students {
+        text-align: center;
+        padding: 40px;
+        background: white;
+        border-radius: 12px;
+        color: #999;
+    }
+    
+    .welcome-section {
+        background: white;
+        padding: 20px 25px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+        border-left: 4px solid #ff9900;
+    }
+    
+    .dashboard-main {
+        padding: 30px;
+        flex: 1;
+    }
+    
+    .dashboard-fullscreen {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .dashboard-header {
+        background: linear-gradient(135deg, #003366, #004d99);
+        padding: 15px 30px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+    
+    .dashboard-logo {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        overflow: hidden;
+        background: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .logo-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .dashboard-title h1 {
+        font-size: 24px;
+        color: white;
+    }
+    
+    .dashboard-title p {
+        font-size: 12px;
+        color: rgba(255,255,255,0.8);
+    }
+    
+    .dashboard-nav {
+        background: #002244;
+        padding: 0 30px;
+        display: flex;
+        gap: 10px;
+    }
+    
+    .dashboard-nav a {
+        color: white;
+        text-decoration: none;
+        padding: 12px 20px;
+        display: inline-block;
+    }
+    
+    .dashboard-nav a.active {
+        background: #ff9900;
+        color: #003366;
+    }
+
+    /* Toast Notification - Auto disappear */
+    .toast-notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-weight: 500;
+        font-size: 14px;
+        z-index: 9999;
+        animation: slideInRight 0.3s ease;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    @keyframes slideInRight {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+
+    @keyframes fadeOut {
+        from {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        to {
+            opacity: 0;
+            transform: translateX(100%);
+        }
+    }
+
+    .toast-notification.success {
+        background: #28a745;
+        color: white;
+        border-left: 4px solid #1e7e34;
+    }
+
+    .toast-notification.error {
+        background: #dc3545;
+        color: white;
+        border-left: 4px solid #bd2130;
+    }
+
+    .toast-notification.fade-out {
+        animation: fadeOut 0.5s ease forwards;
+    }
+</style>
+</head>
+<body>
+    <div class="dashboard-fullscreen">
+        <!-- Header -->
+        <div class="dashboard-header">
+            <div class="dashboard-logo">
+                <img src="{{ url_for('static', filename='images/aclc-logo.png') }}" alt="ACLC Logo" class="logo-image">
+            </div>
+            <div class="dashboard-title">
+                <h1>ACLC College Portal</h1>
+                <p>Employee Portal</p>
+            </div>
+        </div>
+        
+        <!-- Navigation -->
+        <div class="dashboard-nav">
+            <a href="{{ url_for('employee_dashboard') }}" class="active">Dashboard</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="dashboard-main">
+            <div class="welcome-section">
+                <h2>Welcome, {{ session.user_name }}!</h2>
+                <p>{{ session.user_email }} | <strong>Position:</strong> Faculty/Staff</p>
+            </div>
+            
+            {% if success %}
+            <div class="message success">{{ success }}</div>
+            {% endif %}
+            
+            {% if error %}
+            <div class="message error">{{ error }}</div>
+            {% endif %}
+            
+            <div class="stats">
+                <div class="stat-card">
+                    <h3>Total Students</h3>
+                    <div class="stat-value">{{ students|length }}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Subjects</h3>
+                    <div class="stat-value">{{ subjects|length }}</div>
+                </div>
+            </div>
+            
+            <!-- Course Filter -->
+            <div class="filter-section">
+                <div class="filter-title">
+                    <i class="fas fa-graduation-cap"></i> Select Course
+                </div>
+                <div class="course-buttons" id="courseButtons">
+                    <button class="course-btn" data-course="BSIT">BSIT <span class="student-count">({{ students|selectattr('program', 'equalto', 'BSIT')|list|length }})</span></button>
+                    <button class="course-btn" data-course="BSCS">BSCS <span class="student-count">({{ students|selectattr('program', 'equalto', 'BSCS')|list|length }})</span></button>
+                    <button class="course-btn" data-course="BSBA">BSBA <span class="student-count">({{ students|selectattr('program', 'equalto', 'BSBA')|list|length }})</span></button>
+                    <button class="course-btn" data-course="BSHM">BSHM <span class="student-count">({{ students|selectattr('program', 'equalto', 'BSHM')|list|length }})</span></button>
+                    <button class="course-btn" data-course="BSA">BSA <span class="student-count">({{ students|selectattr('program', 'equalto', 'BSA')|list|length }})</span></button>
+                </div>
+                
+                <div class="year-buttons" id="yearButtons">
+                    <button class="year-btn" data-year="1">1st Year</button>
+                    <button class="year-btn" data-year="2">2nd Year</button>
+                    <button class="year-btn" data-year="3">3rd Year</button>
+                    <button class="year-btn" data-year="4">4th Year</button>
+                </div>
+                
+                <div class="filter-reset">
+                    <i class="fas fa-save"></i> Filters are saved automatically.
+                    <a href="#" onclick="resetFilters(); return false;">Reset to default</a>
+                </div>
+            </div>
+            
+            <!-- Search Box -->
+            <div class="filter-section">
+                <div class="filter-title">
+                    <i class="fas fa-search"></i> Search Student
+                </div>
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Search by name, USN, or email..." onkeyup="filterStudents()">
+                </div>
+            </div>
+            
+            <!-- Enroll Student with Searchable Dropdowns -->
+            <h2 class="section-header">Enroll Student</h2>
+            <div class="enrollment-form">
+                <form method="POST" id="enrollmentForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label><i class="fas fa-user-graduate"></i> Search Student</label>
+                            <div class="searchable-select">
+                                <div class="searchable-select-input" onclick="toggleStudentDropdown()">
+                                    <span id="selectedStudentText">Select a student...</span>
+                                    <i class="fas fa-chevron-down"></i>
+                                </div>
+                                <div class="searchable-select-dropdown" id="studentDropdown">
+                                    <div class="searchable-select-search">
+                                        <input type="text" id="studentSearch" placeholder="Search by name, USN, or email..." onkeyup="filterStudentOptions()">
+                                    </div>
+                                    <div class="searchable-select-options" id="studentOptions">
+                                        {% for student in students %}
+                                        <div class="searchable-select-option" data-value="{{ student.id }}" data-program="{{ student.program }}" data-year="{{ student.year_level }}" data-name="{{ student.full_name|lower }}" data-usn="{{ student.usn }}" onclick="selectStudentItem(this)">
+                                            [{{ student.program }}] {{ student.usn }} - {{ student.full_name }} ({{ student.year_level }} Year)
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                            <input type="hidden" name="student_id" id="selectedStudentId" required>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-book"></i> Search Subject</label>
+                            <div class="searchable-select">
+                                <div class="searchable-select-input" onclick="toggleSubjectDropdown()">
+                                    <span id="selectedSubjectText">Select a subject...</span>
+                                    <i class="fas fa-chevron-down"></i>
+                                </div>
+                                <div class="searchable-select-dropdown" id="subjectDropdown">
+                                    <div class="searchable-select-search">
+                                        <input type="text" id="subjectSearch" placeholder="Search by code or name..." onkeyup="filterSubjectOptions()">
+                                    </div>
+                                    <div class="searchable-select-options" id="subjectOptions">
+                                        {% for subject in subjects %}
+                                        <div class="searchable-select-option" data-value="{{ subject.id }}" data-subject-program="{{ subject.subject_program }}" data-subject-code="{{ subject.subject_code|lower }}" data-subject-name="{{ subject.subject_name|lower }}" onclick="selectSubjectItem(this)">
+                                            {{ subject.subject_code }} - {{ subject.subject_name }} ({{ subject.units }} units)
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                            <input type="hidden" name="subject_id" id="selectedSubjectId" required>
+                        </div>
+                        <div class="form-group">
+                            <button type="submit" name="enroll_student" class="btn btn-success" onclick="return validateEnrollmentForm()">
+                                <i class="fas fa-plus-circle"></i> Enroll Student
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Student Grades Management -->
+            <h2 class="section-header">Manage Student Grades</h2>
+            <div id="studentsContainer">
+                {% for student in students %}
+                <div class="student-card" data-program="{{ student.program }}" data-year="{{ student.year_level }}" data-name="{{ student.full_name|lower }}" data-usn="{{ student.usn }}">
+                    <div class="student-card-header">
+                        <i class="fas fa-user-graduate"></i> <strong>{{ student.full_name }}</strong> 
+                        ({{ student.usn }}) - {{ student.program }} Year {{ student.year_level }}
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Subject Code</th>
+                                    <th>Subject Name</th>
+                                    <th>Units</th>
+                                    <th>Section</th>
+                                    <th>Grade</th>
+                                    <th>Actions</th>
+                                </thead>
+                            <tbody>
+                                {% set grades_list = student_grades[student.id] %}
+                                {% if grades_list %}
+                                    {% for grade in grades_list %}
+                                    <tr>
+                                        <td><strong>{{ grade.subject_code }}</strong></td>
+                                        <td>{{ grade.subject_name }}</td>
+                                        <td>{{ grade.units }}</td>
+                                        <td>{{ grade.section }}</td>
+                                        <td>
+                                            {% if grade.grade %}
+                                                {% if grade.grade <= 1.5 %}
+                                                <span class="grade-badge grade-excellent">{{ "%.2f"|format(grade.grade) }}</span>
+                                                {% elif grade.grade <= 2.0 %}
+                                                <span class="grade-badge grade-good">{{ "%.2f"|format(grade.grade) }}</span>
+                                                {% elif grade.grade <= 3.0 %}
+                                                <span class="grade-badge grade-pass">{{ "%.2f"|format(grade.grade) }}</span>
+                                                {% else %}
+                                                <span class="grade-badge grade-fail">{{ "%.2f"|format(grade.grade) }}</span>
+                                                {% endif %}
+                                            {% else %}
+                                                <span style="color: #999;">Not graded</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <form method="POST" style="display: inline-block;">
+                                                    <input type="hidden" name="student_id" value="{{ student.id }}">
+                                                    <input type="hidden" name="subject_id" value="{{ grade.subject_id }}">
+                                                    <input type="number" name="grade" step="0.25" min="1.0" max="5.0" value="{{ grade.grade if grade.grade else '1.0' }}" style="width: 65px;">
+                                                    <button type="submit" name="update_grade">Update</button>
+                                                </form>
+                                                <form method="POST" style="display: inline-block;" onsubmit="return confirm('Unenroll {{ student.full_name }} from {{ grade.subject_code }}?');">
+                                                    <input type="hidden" name="student_id" value="{{ student.id }}">
+                                                    <input type="hidden" name="subject_id" value="{{ grade.subject_id }}">
+                                                    <button type="submit" name="unenroll_student" class="unenroll-btn">Unenroll</button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="6" style="text-align: center;">No enrolled subjects</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div id="noStudentsMsg" class="no-students" style="display: none;">
+                <i class="fas fa-user-graduate"></i>
+                <h3>No students found</h3>
+                <p>No students match the selected filters.</p>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="dashboard-footer">
+            <p>&copy; 2026 ACLC College. All rights reserved.</p>
+        </div>
+    </div>
+
+    <script>
+        // ========== SEARCHABLE SELECT FUNCTIONS ==========
+        
+        function toggleStudentDropdown() {
+            const dropdown = document.getElementById('studentDropdown');
+            const subjectDropdown = document.getElementById('subjectDropdown');
+            if (subjectDropdown) subjectDropdown.classList.remove('show');
+            dropdown.classList.toggle('show');
+        }
+        
+        function toggleSubjectDropdown() {
+            const dropdown = document.getElementById('subjectDropdown');
+            const studentDropdown = document.getElementById('studentDropdown');
+            if (studentDropdown) studentDropdown.classList.remove('show');
+            dropdown.classList.toggle('show');
+        }
+        
+        function selectStudentItem(element) {
+            const value = element.getAttribute('data-value');
+            const text = element.textContent;
+            document.getElementById('selectedStudentId').value = value;
+            document.getElementById('selectedStudentText').innerHTML = text;
+            document.getElementById('studentDropdown').classList.remove('show');
+        }
+        
+        function selectSubjectItem(element) {
+            const value = element.getAttribute('data-value');
+            const text = element.textContent;
+            document.getElementById('selectedSubjectId').value = value;
+            document.getElementById('selectedSubjectText').innerHTML = text;
+            document.getElementById('subjectDropdown').classList.remove('show');
+        }
+        
+        function filterStudentOptions() {
+            const searchTerm = document.getElementById('studentSearch').value.toLowerCase();
+            const options = document.querySelectorAll('#studentOptions .searchable-select-option');
+            
+            options.forEach(option => {
+                const text = option.textContent.toLowerCase();
+                const usn = option.getAttribute('data-usn') || '';
+                if (text.includes(searchTerm) || usn.includes(searchTerm)) {
+                    option.style.display = '';
+                } else {
+                    option.style.display = 'none';
+                }
+            });
+        }
+        
+        function filterSubjectOptions() {
+            const searchTerm = document.getElementById('subjectSearch').value.toLowerCase();
+            const options = document.querySelectorAll('#subjectOptions .searchable-select-option');
+            
+            options.forEach(option => {
+                const text = option.textContent.toLowerCase();
+                if (text.includes(searchTerm)) {
+                    option.style.display = '';
+                } else {
+                    option.style.display = 'none';
+                }
+            });
+        }
+        
+        function validateEnrollmentForm() {
+            const studentId = document.getElementById('selectedStudentId').value;
+            const subjectId = document.getElementById('selectedSubjectId').value;
+            
+            if (!studentId) {
+                alert('Please select a student');
+                return false;
+            }
+            if (!subjectId) {
+                alert('Please select a subject');
+                return false;
+            }
+            return true;
+        }
+        
+        // Close dropdowns when clicking outside
+        document.addEventListener('click', function(event) {
+            if (!event.target.closest('#studentDropdown') && !event.target.closest('.searchable-select-input')) {
+                document.getElementById('studentDropdown')?.classList.remove('show');
+            }
+            if (!event.target.closest('#subjectDropdown') && !event.target.closest('.searchable-select-input')) {
+                document.getElementById('subjectDropdown')?.classList.remove('show');
+            }
+        });
+        
+        // ========== FILTER FUNCTIONS ==========
+        
+        // Get saved filters
+        let currentCourse = localStorage.getItem('selectedCourse') || 'BSIT';
+        let currentYear = localStorage.getItem('selectedYear') || '1';
+        
+        // Apply saved filters
+        function applySavedFilters() {
+            document.querySelectorAll('.course-btn').forEach(btn => {
+                if (btn.getAttribute('data-course') === currentCourse) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            
+            document.querySelectorAll('.year-btn').forEach(btn => {
+                if (btn.getAttribute('data-year') === currentYear) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+        
+        // Save filters
+        function saveFilters() {
+            localStorage.setItem('selectedCourse', currentCourse);
+            localStorage.setItem('selectedYear', currentYear);
+        }
+        
+        // Reset filters
+        function resetFilters() {
+            currentCourse = 'BSIT';
+            currentYear = '1';
+            saveFilters();
+            applySavedFilters();
+            filterStudents();
+            filterSubjectsByCourse(currentCourse);
+        }
+        
+        // Filter subjects by course (for the searchable dropdown)
+        function filterSubjectsByCourse(course) {
+            const subjectOptions = document.querySelectorAll('#subjectOptions .searchable-select-option');
+            
+            subjectOptions.forEach(option => {
+                const subjectProgram = option.getAttribute('data-subject-program');
+                if (subjectProgram === course) {
+                    option.style.display = '';
+                } else {
+                    option.style.display = 'none';
+                }
+            });
+            
+            document.getElementById('selectedSubjectId').value = '';
+            document.getElementById('selectedSubjectText').innerHTML = 'Select a subject...';
+        }
+        
+        // Course button listeners
+        document.querySelectorAll('.course-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.course-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentCourse = this.getAttribute('data-course');
+                saveFilters();
+                filterStudents();
+                filterSubjectsByCourse(currentCourse);
+            });
+        });
+        
+        // Year button listeners
+        document.querySelectorAll('.year-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.year-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentYear = this.getAttribute('data-year');
+                saveFilters();
+                filterStudents();
+            });
+        });
+        
+        // Filter students (for student cards and dropdown)
+        function filterStudents() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const studentCards = document.querySelectorAll('.student-card');
+            const studentOptions = document.querySelectorAll('#studentOptions .searchable-select-option');
+            let visibleCount = 0;
+            
+            // Filter student cards
+            studentCards.forEach(card => {
+                const program = card.getAttribute('data-program');
+                const year = card.getAttribute('data-year');
+                const name = card.getAttribute('data-name');
+                const usn = card.getAttribute('data-usn');
+                
+                let courseMatch = (program === currentCourse);
+                let yearMatch = (year === currentYear);
+                let searchMatch = (searchTerm === '' || name.includes(searchTerm) || usn.includes(searchTerm));
+                
+                if (courseMatch && yearMatch && searchMatch) {
+                    card.style.display = 'block';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            
+            // Filter student dropdown options
+            studentOptions.forEach(option => {
+                const program = option.getAttribute('data-program');
+                const year = option.getAttribute('data-year');
+                
+                let courseMatch = (program === currentCourse);
+                let yearMatch = (year === currentYear);
+                
+                if (courseMatch && yearMatch) {
+                    option.style.display = '';
+                } else {
+                    option.style.display = 'none';
+                }
+            });
+            
+            const noStudentsMsg = document.getElementById('noStudentsMsg');
+            noStudentsMsg.style.display = visibleCount === 0 ? 'block' : 'none';
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            applySavedFilters();
+            filterStudents();
+            filterSubjectsByCourse(currentCourse);
+        });
+    </script>
+</body> 
+</html>  

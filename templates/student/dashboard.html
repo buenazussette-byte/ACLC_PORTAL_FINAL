@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - ACLC College</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-fullscreen">
+        <!-- Header with Logo -->
+        <div class="dashboard-header">
+            <div class="dashboard-logo">
+                <img src="{{ url_for('static', filename='images/aclc-logo.png') }}" alt="ACLC Logo" class="logo-image">
+            </div>
+            <div class="dashboard-title">
+                <h1>ACLC College Portal</h1>
+                <p>Student Portal</p>
+            </div>
+        </div>
+        
+        <!-- Navigation -->
+        <div class="dashboard-nav">
+            <a href="{{ url_for('student_dashboard') }}" class="active">Dashboard</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="dashboard-main">
+            <div class="welcome-section">
+                <h2>Welcome, {{ session.user_name }}!</h2>
+                <p>
+                    <strong>USN:</strong> {{ student.usn }} | 
+                    <strong>Program:</strong> {{ student.program }} | 
+                    <strong>Year:</strong> {{ student.year_level }} |
+                    <strong>Section:</strong> {{ student.section }}
+                </p>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-card">
+                    <h3>Current GPA</h3>
+                    <div class="stat-value">{{ "%.2f"|format(gpa) }}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Subjects Enrolled</h3>
+                    <div class="stat-value">{{ grades|length }}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Units</h3>
+                    <div class="stat-value">
+                        {{ grades|sum(attribute='units') }}
+                    </div>
+                </div>
+            </div>
+            
+            <h2 class="section-header">My Grades</h2>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Subject Code</th>
+                            <th>Subject Name</th>
+                            <th>Units</th>
+                            <th>Section</th>
+                            <th>Grade</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if grades %}
+                            {% for grade in grades %}
+                            <tr>
+                                <td><strong>{{ grade.subject_code }}</strong></td>
+                                <td>{{ grade.subject_name }}</td>
+                                <td>{{ grade.units }}</td>
+                                <td>{{ grade.section }}</td>
+                                <td>
+                                    {% if grade.grade %}
+                                        {% if grade.grade <= 1.5 %}
+                                        <span class="grade-badge grade-excellent">{{ "%.2f"|format(grade.grade) }}</span>
+                                        {% elif grade.grade <= 2.0 %}
+                                        <span class="grade-badge grade-good">{{ "%.2f"|format(grade.grade) }}</span>
+                                        {% elif grade.grade <= 3.0 %}
+                                        <span class="grade-badge grade-pass">{{ "%.2f"|format(grade.grade) }}</span>
+                                        {% else %}
+                                        <span class="grade-badge grade-fail">{{ "%.2f"|format(grade.grade) }}</span>
+                                        {% endif %}
+                                    {% else %}
+                                        <span style="color: #999;">Not yet graded</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if grade.grade %}
+                                        {% if grade.grade <= 3.0 %}✅ Passed{% else %}❌ Failed{% endif %}
+                                    {% else %}
+                                        ⏳ Pending
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                        <tr>
+                            <td colspan="6" style="text-align: center;">No enrolled subjects</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="dashboard-footer">
+            <p>&copy; 2026 ACLC College. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html> 

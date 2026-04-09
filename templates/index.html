@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACLC College Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header with Logo -->
+        <div class="college-header">
+            <div class="college-logo">
+                <img src="{{ url_for('static', filename='images/aclc-logo.png') }}" alt="ACLC Logo" class="logo-image">
+            </div>
+            <div class="college-title">
+                <h1>ACLC College Portal</h1>
+                <p>Empowering Future Professionals</p>
+            </div>
+        </div>
+ 
+        <!-- Dashboard Cards -->
+        <div class="dashboard">
+            <a href="{{ url_for('login_page', user_type='student') }}" class="dashboard-card">
+                <div class="dashboard-icon">👨‍🎓</div>
+                <div class="dashboard-title">Student Portal</div>
+                <div class="dashboard-subtitle">Access your grades and subjects</div>
+            </a>
+            
+            <a href="{{ url_for('login_page', user_type='employee') }}" class="dashboard-card">
+                <div class="dashboard-icon">👨‍🏫</div>
+                <div class="dashboard-title">Employee Portal</div>
+                <div class="dashboard-subtitle">Manage students and records</div>
+            </a>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>&copy; 2026 ACLC College. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>
